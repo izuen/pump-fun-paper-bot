@@ -174,11 +174,12 @@ await runBot({
       }
     }
 
-    // 3. Exits for everything we hold.
-    for (const pos of state.positions.values()) {
-      const coin = coins.get(pos.mint);
+    // 3. Exits for everything we hold. Note: state.positions is a Map keyed
+    // by mint; the Holding value carries no mint field, so iterate entries.
+    for (const [mint, pos] of state.positions) {
+      const coin = coins.get(mint);
       if (coin === undefined || coin.status !== 'held' || coin.buyPrice <= 0) continue;
-      const curve = state.curves.get(pos.mint);
+      const curve = state.curves.get(mint);
       if (curve === undefined || curve.complete) continue;
       const price = priceOf(curve.virtual_quote_reserves, curve.virtual_token_reserves);
       if (price <= 0) continue;
@@ -204,7 +205,7 @@ await runBot({
       if (sell) {
         orders.push({
           side: 'sell',
-          mint: pos.mint,
+          mint,
           token_amount: pos.token_amount,
           max_slippage_bps: SLIPPAGE_BPS,
         });
